@@ -1,0 +1,30 @@
+{
+  "generated_at_utc": "2026-12-12T11:24:40.572919+00:00",
+  "targets": [
+    "https://techhackworld.com/"
+  ],
+  "total_findings": 64,
+  "severity_counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 33,
+    "low": 11,
+    "info": 18
+  },
+  "top_categories": {
+    "Uncategorized": 64
+  },
+  "artifacts": {
+    "js_secret_reports": [
+      "/home/dragon/tools/thw-vapt/web-posture-auditor/reports/js_secrets_example_com.json",
+      "/home/dragon/tools/thw-vapt/web-posture-auditor/reports/js_secrets_techhackworld_com.json"
+    ],
+    "sitemap_reports": [
+      "/home/dragon/tools/thw-vapt/web-posture-auditor/reports/sitemap_example_com.json",
+      "/home/dragon/tools/thw-vapt/web-posture-auditor/reports/sitemap_target.json",
+      "/home/dragon/tools/thw-vapt/web-posture-auditor/reports/sitemap_techhackworld_com.json"
+    ],
+    "total_js_secrets": 0,
+    "total_js_endpoints": 0
+  }
+}

@@ -1,0 +1,10 @@
+# THW-VAPT Secrets, Runtime Data & Backups
+.env
+.thw_secret.key
+user_ai_keys.json
+agent_brain.db
+agent_reports.json
+*.bak
+__pycache__/
+venv/
+*.db

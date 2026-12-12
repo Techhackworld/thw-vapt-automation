@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Security Report — Techhackworld</title>
+  <style>
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 2rem 1rem; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+    .pin-box { max-width: 380px; margin: 4rem auto; text-align: center; }
+    input { width: 100%; box-sizing: border-box; padding: 0.8rem; border-radius: 10px; border: 1px solid #334155; background: #0b1120; color: #f8fafc; margin: 0.75rem 0; }
+    .btn { padding: 0.65rem 1rem; border: none; border-radius: 8px; background: #38bdf8; color: #0b1120; font-weight: 700; cursor: pointer; }
+    .btn-ok { background: #10b981; color: #0b1120; padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+    .rem { background: #0b1120; border: 1px solid #334155; padding: 0.65rem; border-radius: 8px; font-family: monospace; font-size: 0.82rem; color: #a7f3d0; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    {% if not report %}
+    <form class="card pin-box" method="POST">
+      <h2 style="margin-top:0; color:#38bdf8;">TECHHACKWORLD</h2>
+      <p style="color:#94a3b8; font-size:0.9rem;">Enter your access PIN to open this live VAPT report.</p>
+      {% if error %}<div style="color:#fca5a5; margin-bottom:0.5rem;">{{ error }}</div>{% endif %}
+      <input name="pin" type="password" placeholder="Enter PIN" required />
+      <button class="btn" style="width:100%;" type="submit">Unlock Live Report</button>
+    </form>
+    {% else %}
+    <div class="card">
+      <h2 style="margin:0; color:#38bdf8;">TECHHACKWORLD — Live Client VAPT Report</h2>
+      <p style="color:#94a3b8;">
+        Scan ID: <strong>{{ report.scan_code }}</strong> • Target: <strong>{{ report.target }}</strong> •
+        Grade: <strong>{{ report.grade }} ({{ report.score }}/100)</strong>
+      </p>
+    </div>
+    {% for f in report.findings %}
+      {% if f.status != 'False Positive' %}
+      <div class="card" style="border-left:5px solid #38bdf8;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <strong>[{{ f.severity }}] {{ f.title }} (CVSS {{ f.cvss_score }})</strong>
+          <button class="btn btn-ok" onclick="retest('{{ report.target }}', '{{ f.module }}', '{{ f.title | replace("'", "") }}', this)">Verify Fix Live</button>
+        </div>
+        <p style="font-size:0.9rem; color:#cbd5e1;">{{ f.business_impact or f.description }}</p>
+        <div style="font-size:0.8rem; color:#94a3b8;">Evidence: {{ f.evidence }}</div>
+        <div class="rem">{{ f.remediation }}</div>
+      </div>
+      {% endif %}
+    {% endfor %}
+    <script>
+      async function retest(url, module, title, btn) {
+        btn.disabled = true; btn.textContent = "Checking...";
+        const r = await fetch("/api/verify-fix", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({url, module, title})
+        });
+        const d = await r.json();
+        btn.textContent = d.fixed ? "FIXED" : "Still Open";
+        btn.style.background = d.fixed ? "#10b981" : "#ef4444";
+        btn.disabled = false;
+      }
+    </script>
+    {% endif %}
+  </div>
+</body>
+</html>
